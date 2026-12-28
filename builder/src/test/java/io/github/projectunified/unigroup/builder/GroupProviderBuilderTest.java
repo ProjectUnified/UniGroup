@@ -57,6 +57,7 @@ class GroupProviderBuilderTest {
 
         // By default, mock all plugins as present
         Plugin dummyPlugin = mock(Plugin.class);
+        when(dummyPlugin.isEnabled()).thenReturn(true);
         when(pluginManager.getPlugin(anyString())).thenReturn(dummyPlugin);
     }
 
@@ -298,6 +299,32 @@ class GroupProviderBuilderTest {
         assertFalse(response.handled());
         assertNotNull(response.error());
         assertNull(response.group());
+    }
+
+    @Test
+    void testDisabledPluginReturnsNoOpResponse() {
+        Plugin disabledPlugin = mock(Plugin.class);
+        when(disabledPlugin.isEnabled()).thenReturn(false);
+        when(pluginManager.getPlugin("BetterTeams")).thenReturn(disabledPlugin);
+
+        GroupProviderBuilder builder = new GroupProviderBuilder(plugin);
+        GroupProvider provider = builder.build(Collections.singletonMap("type", "betterteams"));
+        GroupResponse response = provider.byMember(UUID.randomUUID());
+        assertFalse(response.handled());
+        assertNull(response.group());
+        assertNull(response.error());
+    }
+
+    @Test
+    void testUnavailablePluginReturnsNoOpResponse() {
+        GroupProviderBuilder builder = new GroupProviderBuilder(plugin);
+        GroupProvider provider = builder.build(Collections.singletonMap("type", "betterteams"));
+        when(pluginManager.getPlugin("BetterTeams")).thenReturn(null);
+
+        GroupResponse response = provider.byMember(UUID.randomUUID());
+        assertFalse(response.handled());
+        assertNull(response.group());
+        assertNull(response.error());
     }
 
     @Test

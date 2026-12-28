@@ -8,6 +8,7 @@ import org.bukkit.plugin.Plugin;
 import java.util.UUID;
 
 public class LandsGroupProvider implements GroupProvider {
+    private static final String PLUGIN_NAME = "Lands";
     private final Plugin plugin;
     private final LandsGroupType type;
 
@@ -21,7 +22,7 @@ public class LandsGroupProvider implements GroupProvider {
     }
 
     public static boolean isAvailable() {
-        return Bukkit.getPluginManager().getPlugin("Lands") != null;
+        return Bukkit.getPluginManager().getPlugin(PLUGIN_NAME) != null;
     }
 
     public LandsGroupType getType() {
@@ -32,8 +33,16 @@ public class LandsGroupProvider implements GroupProvider {
         return plugin;
     }
 
+    private static boolean isPluginEnabled() {
+        Plugin landsPlugin = Bukkit.getPluginManager().getPlugin(PLUGIN_NAME);
+        return landsPlugin != null && landsPlugin.isEnabled() && isAvailable();
+    }
+
     @Override
     public GroupResponse byMember(UUID member) {
+        if (!isPluginEnabled()) {
+            return GroupResponse.notHandled();
+        }
         return new LandsGroupResponse(plugin, type, member);
     }
 }
